@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>視覺變色反應時間測定｜五次平均實驗室</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --card-bg: rgba(30, 41, 59, 0.9);
+      --state-idle: #2563eb;
+      --state-wait: #dc2626;
+      --state-go: #16a34a;
+      --state-foul: #d97706;
+      --state-result: #0284c7;
+      --text-light: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-green: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Top Header & 5-Round Scoreboard */
+    header {
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .color-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ef4444 0%, #eab308 50%, #22c55e 100%);
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .hud-rounds {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .round-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 6px 12px;
+      min-width: 82px;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .round-box.active {
+      border-color: #facc15;
+      background: rgba(250, 204, 21, 0.14);
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.3);
+    }
+
+    .round-box.done {
+      border-color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .round-box .r-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .round-box .r-val {
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .round-box.done .r-val {
+      color: var(--accent-cyan);
+    }
+
+    .avg-box {
+      background: rgba(74, 222, 128, 0.14);
+      border: 1px solid var(--accent-green);
+      border-radius: 8px;
+      padding: 6px 14px;
+      min-width: 110px;
+      text-align: center;
+    }
+
+    .avg-box .r-label {
+      font-size: 0.7rem;
+      color: #bbf7d0;
+      display: block;
+    }
+
+    .avg-box .r-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent-green);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-small {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text-light);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: background 0.2s;
+    }
+
+    .btn-small:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    /* Main Interactive Color Touch Area */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    #touchZone {
+      flex: 1;
+      width: 100%;
+      min-height: 460px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      cursor: pointer;
+      transition: background-color 0.06s ease;
+      position: relative;
+    }
+
+    #touchZone.state-idle {
+      background: linear-gradient(145deg, #1e3a8a, #2563eb);
+    }
+
+    #touchZone.state-wait {
+      background: linear-gradient(145deg, #991b1b, #dc2626);
+    }
+
+    #touchZone.state-go {
+      background: #16a34a;
+    }
+
+    #touchZone.state-foul {
+      background: linear-gradient(145deg, #b45309, #d97706);
+    }
+
+    #touchZone.state-round-done {
+      background: linear-gradient(145deg, #0369a1, #0284c7);
+    }
+
+    #touchZone.state-finished {
+      background: #0f172a;
+      cursor: default;
+    }
+
+    .zone-content {
+      max-width: 620px;
+      pointer-events: none;
+    }
+
+    .zone-icon {
+      font-size: 4rem;
+      margin-bottom: 14px;
+      line-height: 1;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.25));
+    }
+
+    .zone-title {
+      font-size: clamp(1.8rem, 4vw, 2.75rem);
+      font-weight: 900;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .zone-subtitle {
+      font-size: clamp(1rem, 2.2vw, 1.25rem);
+      color: rgba(255, 255, 255, 0.9);
+      line-height: 1.5;
+    }
+
+    .zone-badge {
+      display: inline-block;
+      margin-top: 18px;
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    /* Final Summary Card */
+    .summary-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      padding: 28px 32px;
+      width: min(94%, 560px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(12px);
+      text-align: center;
+      z-index: 15;
+    }
+
+    .summary-card.hidden {
+      display: none;
+    }
+
+    .summary-card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+
+    .summary-card .sub {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .hero-avg {
+      background: rgba(74, 222, 128, 0.1);
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .hero-avg .lbl {
+      font-size: 0.82rem;
+      color: #bbf7d0;
+      letter-spacing: 1px;
+    }
+
+    .hero-avg .big-num {
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: var(--accent-green);
+      font-variant-numeric: tabular-nums;
+      margin: 4px 0;
+    }
+
+    .hero-avg .sec-num {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .rank-pill {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent-cyan);
+      border: 1px solid var(--accent-cyan);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .stat-item .s-lbl {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .stat-item .s-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 5-Trial Bar Chart */
+    .chart-container {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 14px 12px 10px;
+      margin-bottom: 18px;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .bars-area {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      height: 92px;
+      gap: 10px;
+      padding-top: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-val {
+      font-size: 0.72rem;
+      color: var(--text-light);
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-rect {
+      width: 100%;
+      max-width: 40px;
+      background: linear-gradient(180deg, #4ade80, #16a34a);
+      border-radius: 4px 4px 0 0;
+      min-height: 6px;
+      transition: height 0.35s ease;
+    }
+
+    .bar-name {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #052e16;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 12px 28px;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(34, 197, 94, 0.4);
+      transition: transform 0.15s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+    }
+
+    footer {
+      background: rgba(15, 23, 42, 0.95);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 10px 24px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .history-list {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .history-chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      color: var(--text-light);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 10px 14px; }
+      .round-box { min-width: 60px; padding: 4px 8px; }
+      .summary-card { padding: 20px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="color-badge">⚡</div>
+      <div>
+        <h1>視覺變色反應時間測定</h1>
+        <p>隨機秒數變色實驗（5次測量平均計算）</p>
+      </div>
+    </div>
+
+    <div class="hud-rounds">
+      <div class="round-box" id="rbox-0"><span class="r-label">第 1 次</span><span class="r-val">--</span></div>
+      <div class="round-box" id="rbox-1"><span class="r-label">第 2 次</span><span class="r-val">--</span></div>
+      <div class="round-box" id="rbox-2"><span class="r-label">第 3 次</span><span class="r-val">--</span></div>
+      <div class="round-box" id="rbox-3"><span class="r-label">第 4 次</span><span class="r-val">--</span></div>
+      <div class="round-box" id="rbox-4"><span class="r-label">第 5 次</span><span class="r-val">--</span></div>
+      <div class="avg-box">
+        <span class="r-label">5次平均時間</span>
+        <span class="r-val" id="liveAvgText">-- ms</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn-small" id="soundBtn">🔊 音效開啟</button>
+      <button class="btn-small" id="resetBtn">↺ 重新開始</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="touchZone" class="state-idle" role="button" tabindex="0" aria-label="點擊反應測試區">
+      <div class="zone-content" id="zoneContent">
+        <div class="zone-icon" id="zoneIcon">👆</div>
+        <div class="zone-title" id="zoneTitle">點擊畫面開始測定</div>
+        <div class="zone-subtitle" id="zoneSubtitle">
+          當畫面由<strong>紅色（等待）</strong>經過隨機秒數變成<strong>綠色（立即點擊）</strong>時，<br/>
+          請以最快速度點擊畫面或按下空白鍵！共進行 5 次測量。
+        </div>
+        <div class="zone-badge" id="zoneBadge">準備開始第 1 / 5 次測定</div>
+      </div>
+
+      <!-- 5-Round Summary Card -->
+      <div class="summary-card hidden" id="summaryCard">
+        <h2>📊 五次變色反應時間統計報告</h2>
+        <p class="sub">已完成 5 次隨機秒數變色點擊實驗</p>
+
+        <div class="hero-avg">
+          <div class="lbl">五次測量平均反應時間</div>
+          <div class="big-num" id="finalAvgMs">0.0 ms</div>
+          <div class="sec-num" id="finalAvgSec">（約 0.000 秒）</div>
+          <span class="rank-pill" id="rankPill">評定中</span>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="s-lbl">⚡ 最快紀錄</div>
+            <div class="s-val" id="bestVal">-- ms</div>
+          </div>
+          <div class="stat-item">
+            <div class="s-lbl">🐢 最慢紀錄</div>
+            <div class="s-val" id="worstVal">-- ms</div>
+          </div>
+          <div class="stat-item">
+            <div class="s-lbl">📏 標準差 (穩定度)</div>
+            <div class="s-val" id="sdVal">±-- ms</div>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <div class="chart-header">
+            <span>第 1 ～ 5 次反應時間與等待秒數</span>
+            <span id="waitSummaryText">隨機等待 1.5~4.5 秒</span>
+          </div>
+          <div class="bars-area" id="barsArea"></div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-primary" id="againBtn">再測一輪 (5次)</button>
+          <button class="btn-small" id="copyBtn">📋 複製實驗數據</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div>💡 支援滑鼠點擊、觸控螢幕點擊，或按鍵盤「空白鍵 Space」進行反應測定。</div>
+    <div class="history-list" id="historyList">
+      <span>歷次平均紀錄：尚無紀錄</span>
+    </div>
+  </footer>
+
+  <script>
+    const TOTAL_ROUNDS = 5;
+    let currentRound = 0;
+    let reactionTimes = [];
+    let waitDurations = [];
+    let historyAverages = [];
+
+    // States: IDLE, WAITING, GO, FOUL, ROUND_DONE, FINISHED
+    let state = 'IDLE';
+    let timerId = null;
+    let goTimestamp = 0;
+    let currentRandomWaitSec = 0;
+    let soundOn = true;
+    let audioCtx = null;
+
+    const touchZone = document.getElementById('touchZone');
+    const zoneContent = document.getElementById('zoneContent');
+    const zoneIcon = document.getElementById('zoneIcon');
+    const zoneTitle = document.getElementById('zoneTitle');
+    const zoneSubtitle = document.getElementById('zoneSubtitle');
+    const zoneBadge = document.getElementById('zoneBadge');
+    const summaryCard = document.getElementById('summaryCard');
+    const liveAvgText = document.getElementById('liveAvgText');
+    const soundBtn = document.getElementById('soundBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const againBtn = document.getElementById('againBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const historyList = document.getElementById('historyList');
+
+    function initAudio() {
+      if (!soundOn) return null;
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function beep(type) {
+      const ctx = initAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (type === 'go') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } else if (type === 'hit') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.exponentialRampToValueAtTime(1100, now + 0.08);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } else if (type === 'foul') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(160, now);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      } else if (type === 'done') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(freq, now + idx * 0.08);
+          g.gain.setValueAtTime(0.18, now + idx * 0.08);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.2);
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start(now + idx * 0.08);
+          o.stop(now + idx * 0.08 + 0.2);
+        });
+      }
+    }
+
+    function updateHUD() {
+      for (let i = 0; i < TOTAL_ROUNDS; i++) {
+        const box = document.getElementById(`rbox-${i}`);
+        const valEl = box.querySelector('.r-val');
+        box.classList.remove('active', 'done');
+        if (i < reactionTimes.length) {
+          box.classList.add('done');
+          valEl.textContent = `${Math.round(reactionTimes[i])} ms`;
+        } else if (i === currentRound && state !== 'FINISHED') {
+          box.classList.add('active');
+          valEl.textContent = '測驗中';
+        } else {
+          valEl.textContent = '--';
+        }
+      }
+
+      if (reactionTimes.length > 0) {
+        const avg = reactionTimes.reduce((a, b) => a + b, 0) / reactionTimes.length;
+        liveAvgText.textContent = `${avg.toFixed(1)} ms`;
+      } else {
+        liveAvgText.textContent = '-- ms';
+      }
+    }
+
+    function setZoneClass(cls) {
+      touchZone.className = cls;
+    }
+
+    function startWaitingRound() {
+      clearTimeout(timerId);
+      state = 'WAITING';
+      summaryCard.classList.add('hidden');
+      zoneContent.style.display = 'block';
+      setZoneClass('state-wait');
+
+      // Generate random wait time between 1.50s and 4.50s
+      const randomMs = Math.floor(1500 + Math.random() * 3000);
+      currentRandomWaitSec = (randomMs / 1000).toFixed(2);
+
+      zoneIcon.textContent = '🛑';
+      zoneTitle.textContent = '請等待變成綠色...';
+      zoneSubtitle.innerHTML = '系統正在隨機倒數中，畫面變色前<strong>請勿點擊</strong>！';
+      zoneBadge.textContent = `第 ${currentRound + 1} / ${TOTAL_ROUNDS} 次測定進行中`;
+      updateHUD();
+
+      timerId = setTimeout(() => {
+        triggerColorChange();
+      }, randomMs);
+    }
+
+    function triggerColorChange() {
+      requestAnimationFrame(() => {
+        state = 'GO';
+        setZoneClass('state-go');
+        goTimestamp = performance.now();
+        beep('go');
+
+        zoneIcon.textContent = '⚡';
+        zoneTitle.textContent = '立即點擊！！';
+        zoneSubtitle.textContent = `（本次隨機等待了 ${currentRandomWaitSec} 秒）快點選畫面！`;
+        zoneBadge.textContent = `第 ${currentRound + 1} / ${TOTAL_ROUNDS} 次測定 — 計時中`;
+      });
+    }
+
+    function handleUserTrigger() {
+      if (state === 'IDLE' || state === 'ROUND_DONE' || state === 'FOUL') {
+        startWaitingRound();
+      } else if (state === 'WAITING') {
+        // Early click foul
+        clearTimeout(timerId);
+        state = 'FOUL';
+        beep('foul');
+        setZoneClass('state-foul');
+        zoneIcon.textContent = '⚠️';
+        zoneTitle.textContent = '太早點擊囉！（搶快犯規）';
+        zoneSubtitle.textContent = '畫面還沒變成綠色就點擊了，這一次不列入計算。';
+        zoneBadge.textContent = `點擊畫面重新進行第 ${currentRound + 1} / ${TOTAL_ROUNDS} 次測定`;
+      } else if (state === 'GO') {
+        const now = performance.now();
+        const rt = Math.max(1, now - goTimestamp);
+        beep('hit');
+
+        reactionTimes.push(rt);
+        waitDurations.push(currentRandomWaitSec);
+        currentRound++;
+        updateHUD();
+
+        if (currentRound >= TOTAL_ROUNDS) {
+          showFinalSummary();
+        } else {
+          state = 'ROUND_DONE';
+          setZoneClass('state-round-done');
+          zoneIcon.textContent = '✅';
+          zoneTitle.textContent = `${Math.round(rt)} ms （${(rt / 1000).toFixed(3)} 秒）`;
+          zoneSubtitle.innerHTML = `第 ${currentRound} 次測定完成！（隨機等待 ${currentRandomWaitSec} 秒後變色）`;
+          zoneBadge.textContent = `👉 點擊畫面繼續第 ${currentRound + 1} / ${TOTAL_ROUNDS} 次測定`;
+        }
+      }
+    }
+
+    function getRank(avgMs) {
+      if (avgMs < 200) return { label: '⚡ 閃電級神經反射 (<200ms)', color: '#38bdf8' };
+      if (avgMs < 250) return { label: '🦅 極速反應王 (200~250ms)', color: '#4ade80' };
+      if (avgMs < 310) return { label: '🎯 敏捷反應力 (250~310ms)', color: '#facc15' };
+      if (avgMs < 380) return { label: '🛡️ 穩定標準反應 (310~380ms)', color: '#e2e8f0' };
+      return { label: '🌱 沉著冷靜型 (>380ms)', color: '#fca5a5' };
+    }
+
+    function showFinalSummary() {
+      state = 'FINISHED';
+      beep('done');
+      setZoneClass('state-finished');
+      zoneContent.style.display = 'none';
+      summaryCard.classList.remove('hidden');
+      updateHUD();
+
+      const sum = reactionTimes.reduce((a, b) => a + b, 0);
+      const avg = sum / TOTAL_ROUNDS;
+      const best = Math.min(...reactionTimes);
+      const worst = Math.max(...reactionTimes);
+      const variance = reactionTimes.reduce((acc, v) => acc + Math.pow(v - avg, 2), 0) / TOTAL_ROUNDS;
+      const sd = Math.sqrt(variance);
+
+      document.getElementById('finalAvgMs').textContent = `${avg.toFixed(1)} ms`;
+      document.getElementById('finalAvgSec').textContent = `（約 ${(avg / 1000).toFixed(3)} 秒）`;
+      document.getElementById('bestVal').textContent = `${Math.round(best)} ms`;
+      document.getElementById('worstVal').textContent = `${Math.round(worst)} ms`;
+      document.getElementById('sdVal').textContent = `±${sd.toFixed(1)} ms`;
+
+      const rank = getRank(avg);
+      const rankPill = document.getElementById('rankPill');
+      rankPill.textContent = rank.label;
+      rankPill.style.color = rank.color;
+      rankPill.style.borderColor = rank.color;
+
+      // Render Bar Chart
+      const barsArea = document.getElementById('barsArea');
+      barsArea.innerHTML = '';
+      const maxVal = Math.max(...reactionTimes, 350);
+
+      reactionTimes.forEach((rt, idx) => {
+        const pct = Math.max(12, Math.min(100, (rt / maxVal) * 100));
+        const col = document.createElement('div');
+        col.className = 'bar-col';
+        col.innerHTML = `
+          <span class="bar-val">${Math.round(rt)}ms</span>
+          <div class="bar-rect" style="height: ${pct}%;"></div>
+          <span class="bar-name">第${idx + 1}次 (${waitDurations[idx]}s)</span>
+        `;
+        barsArea.appendChild(col);
+      });
+
+      historyAverages.unshift(avg.toFixed(1));
+      if (historyAverages.length > 6) historyAverages.pop();
+      renderHistory();
+    }
+
+    function renderHistory() {
+      historyList.innerHTML = '<span>歷次5次平均：</span>';
+      historyAverages.forEach((val, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'history-chip';
+        chip.textContent = `#${historyAverages.length - idx}: ${val} ms`;
+        historyList.appendChild(chip);
+      });
+    }
+
+    function resetAll() {
+      clearTimeout(timerId);
+      currentRound = 0;
+      reactionTimes = [];
+      waitDurations = [];
+      state = 'IDLE';
+      summaryCard.classList.add('hidden');
+      zoneContent.style.display = 'block';
+      setZoneClass('state-idle');
+
+      zoneIcon.textContent = '👆';
+      zoneTitle.textContent = '點擊畫面開始測定';
+      zoneSubtitle.innerHTML = '當畫面由<strong>紅色（等待）</strong>經過隨機秒數變成<strong>綠色（立即點擊）</strong>時，<br/>請以最快速度點擊畫面或按下空白鍵！共進行 5 次測量。';
+      zoneBadge.textContent = '準備開始第 1 / 5 次測定';
+      updateHUD();
+    }
+
+    // Event Listeners
+    touchZone.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.summary-card')) return;
+      handleUserTrigger();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (state === 'FINISHED') {
+          resetAll();
+          startWaitingRound();
+        } else {
+          handleUserTrigger();
+        }
+      }
+    });
+
+    againBtn.addEventListener('click', () => {
+      resetAll();
+      startWaitingRound();
+    });
+
+    resetBtn.addEventListener('click', resetAll);
+
+    soundBtn.addEventListener('click', () => {
+      soundOn = !soundOn;
+      soundBtn.textContent = soundOn ? '🔊 音效開啟' : '🔇 音效靜音';
+    });
+
+    copyBtn.addEventListener('click', () => {
+      if (reactionTimes.length < TOTAL_ROUNDS) return;
+      const avg = (reactionTimes.reduce((a, b) => a + b, 0) / TOTAL_ROUNDS).toFixed(1);
+      const details = reactionTimes.map((t, i) => `第${i + 1}次(等${waitDurations[i]}s): ${Math.round(t)}ms`).join(', ');
+      const text = `【視覺變色反應時間測定】\n${details}\n五次平均反應時間：${avg} ms (${(avg / 1000).toFixed(3)} 秒)`;
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = copyBtn.textContent;
+        copyBtn.textContent = '✅ 已複製數據！';
+        setTimeout(() => { copyBtn.textContent = orig; }, 1800);
+      });
+    });
+  </script>
+</body>
+</html>
