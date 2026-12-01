@@ -148,6 +148,35 @@
     .top-actions {
       display: flex;
       gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .clicker-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: all 0.18s ease;
+    }
+
+    .clicker-pill.pulse {
+      background: rgba(74, 222, 128, 0.28);
+      border-color: #4ade80;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(74, 222, 128, 0.65);
+    }
+
+    .summary-hint {
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
     }
 
     .btn-small {
@@ -485,6 +514,8 @@
     </div>
 
     <div class="top-actions">
+      <span class="clicker-pill" id="clickerPill" title="支援無線簡報筆上下頁鍵、方向鍵、空白鍵與 Enter 鍵">🖊️ 簡報筆已就緒</span>
+      <button class="btn-small" id="fsBtn" title="切換全螢幕投影">⛶ 全螢幕</button>
       <button class="btn-small" id="soundBtn">🔊 音效開啟</button>
       <button class="btn-small" id="resetBtn">↺ 重新開始</button>
     </div>
@@ -494,12 +525,12 @@
     <div id="touchZone" class="state-idle" role="button" tabindex="0" aria-label="點擊反應測試區">
       <div class="zone-content" id="zoneContent">
         <div class="zone-icon" id="zoneIcon">👆</div>
-        <div class="zone-title" id="zoneTitle">點擊畫面開始測定</div>
+        <div class="zone-title" id="zoneTitle">點擊畫面或按「簡報筆」開始測定</div>
         <div class="zone-subtitle" id="zoneSubtitle">
-          當畫面由<strong>紅色（等待）</strong>經過隨機秒數變成<strong>綠色（立即點擊）</strong>時，<br/>
-          請以最快速度點擊畫面或按下空白鍵！共進行 5 次測量。
+          當畫面由<strong>紅色（等待）</strong>經過隨機秒數變成<strong>綠色（立即按下）</strong>時，<br/>
+          請以最快速度<strong>按下簡報筆（上下頁鍵）</strong>、空白鍵或點擊畫面！共進行 5 次測量。
         </div>
-        <div class="zone-badge" id="zoneBadge">準備開始第 1 / 5 次測定</div>
+        <div class="zone-badge" id="zoneBadge">準備開始第 1 / 5 次測定（按簡報筆即可開始）</div>
       </div>
 
       <!-- 5-Round Summary Card -->
@@ -541,12 +572,13 @@
           <button class="btn-primary" id="againBtn">再測一輪 (5次)</button>
           <button class="btn-small" id="copyBtn">📋 複製實驗數據</button>
         </div>
+        <div class="summary-hint">💡 按下簡報筆「下一頁 / 上一頁」或空白鍵即可直接再測一輪（按 Esc / R 返回首頁）</div>
       </div>
     </div>
   </main>
 
   <footer>
-    <div>💡 支援滑鼠點擊、觸控螢幕點擊，或按鍵盤「空白鍵 Space」進行反應測定。</div>
+    <div>💡 支援<strong>無線簡報筆（上下頁鍵 / 方向鍵）</strong>、滑鼠點擊、平板觸控與空白鍵操作。</div>
     <div class="history-list" id="historyList">
       <span>歷次平均紀錄：尚無紀錄</span>
     </div>
@@ -561,11 +593,40 @@
 
     // States: IDLE, WAITING, GO, FOUL, ROUND_DONE, FINISHED
     let state = 'IDLE';
+    let stateChangedAt = 0;
     let timerId = null;
     let goTimestamp = 0;
     let currentRandomWaitSec = 0;
     let soundOn = true;
     let audioCtx = null;
+    let clickerPulseTimer = null;
+
+    // Keys sent by wireless presentation clickers (Logitech, Spotlight, universal 2.4GHz presenters) & keyboard
+    const CLICKER_TRIGGER_KEYS = new Set([
+      'Space',
+      ' ',
+      'Enter',
+      'NumpadEnter',
+      'PageDown',
+      'PageUp',
+      'ArrowRight',
+      'ArrowLeft',
+      'ArrowDown',
+      'ArrowUp'
+    ]);
+
+    const KEY_LABELS = {
+      PageDown: '簡報筆 下一頁',
+      PageUp: '簡報筆 上一頁',
+      ArrowRight: '簡報筆 右鍵',
+      ArrowLeft: '簡報筆 左鍵',
+      ArrowDown: '簡報筆 下鍵',
+      ArrowUp: '簡報筆 上鍵',
+      Space: '空白鍵',
+      ' ': '空白鍵',
+      Enter: 'Enter 鍵',
+      NumpadEnter: 'Enter 鍵'
+    };
 
     const touchZone = document.getElementById('touchZone');
     const zoneContent = document.getElementById('zoneContent');
@@ -575,11 +636,24 @@
     const zoneBadge = document.getElementById('zoneBadge');
     const summaryCard = document.getElementById('summaryCard');
     const liveAvgText = document.getElementById('liveAvgText');
+    const clickerPill = document.getElementById('clickerPill');
+    const fsBtn = document.getElementById('fsBtn');
     const soundBtn = document.getElementById('soundBtn');
     const resetBtn = document.getElementById('resetBtn');
     const againBtn = document.getElementById('againBtn');
     const copyBtn = document.getElementById('copyBtn');
     const historyList = document.getElementById('historyList');
+
+    function flashClickerIndicator(code) {
+      const label = KEY_LABELS[code] || code;
+      clickerPill.textContent = `🖊️ 已感應：${label}`;
+      clickerPill.classList.add('pulse');
+      clearTimeout(clickerPulseTimer);
+      clickerPulseTimer = setTimeout(() => {
+        clickerPill.classList.remove('pulse');
+        clickerPill.textContent = '🖊️ 簡報筆已就緒';
+      }, 1400);
+    }
 
     function initAudio() {
       if (!soundOn) return null;
@@ -671,6 +745,7 @@
     function startWaitingRound() {
       clearTimeout(timerId);
       state = 'WAITING';
+      stateChangedAt = performance.now();
       summaryCard.classList.add('hidden');
       zoneContent.style.display = 'block';
       setZoneClass('state-wait');
@@ -681,7 +756,7 @@
 
       zoneIcon.textContent = '🛑';
       zoneTitle.textContent = '請等待變成綠色...';
-      zoneSubtitle.innerHTML = '系統正在隨機倒數中，畫面變色前<strong>請勿點擊</strong>！';
+      zoneSubtitle.innerHTML = '系統正在隨機倒數中，畫面變色前<strong>請勿按下簡報筆或點擊</strong>！';
       zoneBadge.textContent = `第 ${currentRound + 1} / ${TOTAL_ROUNDS} 次測定進行中`;
       updateHUD();
 
@@ -693,32 +768,39 @@
     function triggerColorChange() {
       requestAnimationFrame(() => {
         state = 'GO';
-        setZoneClass('state-go');
         goTimestamp = performance.now();
+        stateChangedAt = goTimestamp;
+        setZoneClass('state-go');
         beep('go');
 
         zoneIcon.textContent = '⚡';
-        zoneTitle.textContent = '立即點擊！！';
-        zoneSubtitle.textContent = `（本次隨機等待了 ${currentRandomWaitSec} 秒）快點選畫面！`;
+        zoneTitle.textContent = '立即按下！！';
+        zoneSubtitle.textContent = `（本次隨機等待了 ${currentRandomWaitSec} 秒）快按簡報筆或點擊畫面！`;
         zoneBadge.textContent = `第 ${currentRound + 1} / ${TOTAL_ROUNDS} 次測定 — 計時中`;
       });
     }
 
     function handleUserTrigger() {
-      if (state === 'IDLE' || state === 'ROUND_DONE' || state === 'FOUL') {
+      const now = performance.now();
+
+      if (state === 'IDLE') {
+        startWaitingRound();
+      } else if (state === 'ROUND_DONE' || state === 'FOUL') {
+        // Short 350ms guard so accidental double-click on clicker won't skip reading the score/foul
+        if (now - stateChangedAt < 350) return;
         startWaitingRound();
       } else if (state === 'WAITING') {
-        // Early click foul
+        // Early click foul (no guard delay — immediate detection)
         clearTimeout(timerId);
         state = 'FOUL';
+        stateChangedAt = now;
         beep('foul');
         setZoneClass('state-foul');
         zoneIcon.textContent = '⚠️';
-        zoneTitle.textContent = '太早點擊囉！（搶快犯規）';
-        zoneSubtitle.textContent = '畫面還沒變成綠色就點擊了，這一次不列入計算。';
-        zoneBadge.textContent = `點擊畫面重新進行第 ${currentRound + 1} / ${TOTAL_ROUNDS} 次測定`;
+        zoneTitle.textContent = '太早按下囉！（搶快犯規）';
+        zoneSubtitle.textContent = '畫面還沒變成綠色就按下了，這一次不列入計算。';
+        zoneBadge.textContent = `按簡報筆或點擊畫面，重新進行第 ${currentRound + 1} / ${TOTAL_ROUNDS} 次測定`;
       } else if (state === 'GO') {
-        const now = performance.now();
         const rt = Math.max(1, now - goTimestamp);
         beep('hit');
 
@@ -731,11 +813,12 @@
           showFinalSummary();
         } else {
           state = 'ROUND_DONE';
+          stateChangedAt = now;
           setZoneClass('state-round-done');
           zoneIcon.textContent = '✅';
           zoneTitle.textContent = `${Math.round(rt)} ms （${(rt / 1000).toFixed(3)} 秒）`;
           zoneSubtitle.innerHTML = `第 ${currentRound} 次測定完成！（隨機等待 ${currentRandomWaitSec} 秒後變色）`;
-          zoneBadge.textContent = `👉 點擊畫面繼續第 ${currentRound + 1} / ${TOTAL_ROUNDS} 次測定`;
+          zoneBadge.textContent = `👉 按簡報筆或點擊畫面，繼續第 ${currentRound + 1} / ${TOTAL_ROUNDS} 次測定`;
         }
       }
     }
@@ -750,6 +833,7 @@
 
     function showFinalSummary() {
       state = 'FINISHED';
+      stateChangedAt = performance.now();
       beep('done');
       setZoneClass('state-finished');
       zoneContent.style.display = 'none';
@@ -813,14 +897,15 @@
       reactionTimes = [];
       waitDurations = [];
       state = 'IDLE';
+      stateChangedAt = performance.now();
       summaryCard.classList.add('hidden');
       zoneContent.style.display = 'block';
       setZoneClass('state-idle');
 
       zoneIcon.textContent = '👆';
-      zoneTitle.textContent = '點擊畫面開始測定';
-      zoneSubtitle.innerHTML = '當畫面由<strong>紅色（等待）</strong>經過隨機秒數變成<strong>綠色（立即點擊）</strong>時，<br/>請以最快速度點擊畫面或按下空白鍵！共進行 5 次測量。';
-      zoneBadge.textContent = '準備開始第 1 / 5 次測定';
+      zoneTitle.textContent = '點擊畫面或按「簡報筆」開始測定';
+      zoneSubtitle.innerHTML = '當畫面由<strong>紅色（等待）</strong>經過隨機秒數變成<strong>綠色（立即按下）</strong>時，<br/>請以最快速度<strong>按下簡報筆（上下頁鍵）</strong>、空白鍵或點擊畫面！共進行 5 次測量。';
+      zoneBadge.textContent = '準備開始第 1 / 5 次測定（按簡報筆即可開始）';
       updateHUD();
     }
 
@@ -830,31 +915,67 @@
       handleUserTrigger();
     });
 
+    // Presentation clicker & keyboard support (captures before button focus)
     window.addEventListener('keydown', (e) => {
-      if (e.code === 'Space') {
+      if (e.repeat) return;
+
+      // Esc or R resets to start screen
+      if (e.code === 'Escape' || e.code === 'KeyR') {
+        if (e.code === 'KeyR' && (e.ctrlKey || e.metaKey)) return; // allow browser reload Ctrl+R
+        if (document.fullscreenElement && e.code === 'Escape') return; // let browser exit fullscreen
         e.preventDefault();
+        resetAll();
+        return;
+      }
+
+      if (CLICKER_TRIGGER_KEYS.has(e.code) || CLICKER_TRIGGER_KEYS.has(e.key)) {
+        e.preventDefault();
+        e.stopPropagation();
+        flashClickerIndicator(KEY_LABELS[e.code] ? e.code : e.key);
+
         if (state === 'FINISHED') {
+          // 1.2s grace period so double-clicking on round 5 won't dismiss the report immediately
+          if (performance.now() - stateChangedAt < 1200) return;
           resetAll();
           startWaitingRound();
         } else {
           handleUserTrigger();
         }
       }
-    });
+    }, true);
 
     againBtn.addEventListener('click', () => {
+      againBtn.blur();
       resetAll();
       startWaitingRound();
     });
 
-    resetBtn.addEventListener('click', resetAll);
+    resetBtn.addEventListener('click', () => {
+      resetBtn.blur();
+      resetAll();
+    });
+
+    fsBtn.addEventListener('click', () => {
+      fsBtn.blur();
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      fsBtn.textContent = document.fullscreenElement ? '⛶ 退出全螢幕' : '⛶ 全螢幕';
+    });
 
     soundBtn.addEventListener('click', () => {
+      soundBtn.blur();
       soundOn = !soundOn;
       soundBtn.textContent = soundOn ? '🔊 音效開啟' : '🔇 音效靜音';
     });
 
     copyBtn.addEventListener('click', () => {
+      copyBtn.blur();
       if (reactionTimes.length < TOTAL_ROUNDS) return;
       const avg = (reactionTimes.reduce((a, b) => a + b, 0) / TOTAL_ROUNDS).toFixed(1);
       const details = reactionTimes.map((t, i) => `第${i + 1}次(等${waitDurations[i]}s): ${Math.round(t)}ms`).join(', ');
