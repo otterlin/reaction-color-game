@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>視覺變色反應時間測定｜五次平均實驗室</title>
+  <title>視覺變色 × 聽覺聲音｜反應時間測定五次平均實驗室</title>
   <style>
     :root {
       --bg-dark: #0f172a;
@@ -194,6 +194,87 @@
       background: rgba(255, 255, 255, 0.16);
     }
 
+    /* Mode Switcher Bar */
+    .mode-bar {
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 8px 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      z-index: 18;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-btn:hover {
+      color: #ffffff;
+    }
+
+    .mode-btn.active-visual {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #052e16;
+      box-shadow: 0 2px 12px rgba(34, 197, 94, 0.45);
+    }
+
+    .mode-btn.active-audio {
+      background: linear-gradient(135deg, #a855f7, #7c3aed);
+      color: #ffffff;
+      box-shadow: 0 2px 12px rgba(168, 85, 247, 0.5);
+    }
+
+    .mode-tip {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+
+    .test-sound-btn {
+      margin-top: 16px;
+      pointer-events: auto;
+      background: rgba(168, 85, 247, 0.25);
+      border: 1px solid rgba(216, 180, 254, 0.7);
+      color: #f3e8ff;
+      padding: 9px 20px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .test-sound-btn:hover {
+      background: rgba(168, 85, 247, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .test-sound-btn.hidden {
+      display: none;
+    }
+
     /* Main Interactive Color Touch Area */
     main {
       flex: 1;
@@ -205,7 +286,7 @@
     #touchZone {
       flex: 1;
       width: 100%;
-      min-height: 460px;
+      min-height: 440px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -221,8 +302,16 @@
       background: linear-gradient(145deg, #1e3a8a, #2563eb);
     }
 
+    #touchZone.state-audio-idle {
+      background: linear-gradient(145deg, #4c1d95, #6d28d9);
+    }
+
     #touchZone.state-wait {
       background: linear-gradient(145deg, #991b1b, #dc2626);
+    }
+
+    #touchZone.state-audio-listen {
+      background: linear-gradient(145deg, #1e1b4b, #312e81);
     }
 
     #touchZone.state-go {
@@ -240,6 +329,49 @@
     #touchZone.state-finished {
       background: #0f172a;
       cursor: default;
+    }
+
+    .pathway-note {
+      font-size: 0.78rem;
+      color: #93c5fd;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .compare-box {
+      background: rgba(168, 85, 247, 0.12);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      color: #f3e8ff;
+      line-height: 1.5;
+    }
+
+    .compare-box.hidden {
+      display: none;
+    }
+
+    .btn-switch-mode {
+      background: linear-gradient(135deg, #a855f7, #7c3aed);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(168, 85, 247, 0.4);
+      transition: transform 0.15s;
+    }
+
+    .btn-switch-mode:hover {
+      transform: translateY(-2px);
     }
 
     .zone-content {
@@ -496,8 +628,8 @@
     <div class="brand">
       <div class="color-badge">⚡</div>
       <div>
-        <h1>視覺變色反應時間測定</h1>
-        <p>隨機秒數變色實驗（5次測量平均計算）</p>
+        <h1>視覺變色 × 聽覺聲音 反應測定</h1>
+        <p>隨機秒數刺激實驗（5次平均與視覺/聽覺對照）</p>
       </div>
     </div>
 
@@ -521,6 +653,14 @@
     </div>
   </header>
 
+  <div class="mode-bar">
+    <div class="mode-switch" role="tablist" aria-label="切換測定感官模式">
+      <button class="mode-btn active-visual" id="modeVisualBtn" role="tab" aria-selected="true">👁️ 視覺變色測定</button>
+      <button class="mode-btn" id="modeAudioBtn" role="tab" aria-selected="false">🎧 聽覺聲音測定</button>
+    </div>
+    <span class="mode-tip" id="modeTip">純視覺刺激：畫面由紅轉綠時不發聲，純測眼睛視覺反應時間</span>
+  </div>
+
   <main>
     <div id="touchZone" class="state-idle" role="button" tabindex="0" aria-label="點擊反應測試區">
       <div class="zone-content" id="zoneContent">
@@ -531,19 +671,25 @@
           請以最快速度<strong>按下簡報筆（上下頁鍵）</strong>、空白鍵或點擊畫面！共進行 5 次測量。
         </div>
         <div class="zone-badge" id="zoneBadge">準備開始第 1 / 5 次測定（按簡報筆即可開始）</div>
+        <div>
+          <button class="test-sound-btn hidden" id="testSoundBtn" type="button">🔊 點此試聽「嗶！」提示音音量</button>
+        </div>
       </div>
 
       <!-- 5-Round Summary Card -->
       <div class="summary-card hidden" id="summaryCard">
-        <h2>📊 五次變色反應時間統計報告</h2>
-        <p class="sub">已完成 5 次隨機秒數變色點擊實驗</p>
+        <h2 id="summaryTitle">📊 五次【視覺變色】反應統計報告</h2>
+        <p class="sub" id="summarySub">已完成 5 次隨機秒數刺激點擊實驗</p>
+        <div class="pathway-note" id="pathwayNote"></div>
 
         <div class="hero-avg">
-          <div class="lbl">五次測量平均反應時間</div>
+          <div class="lbl" id="heroAvgLbl">五次測量平均反應時間</div>
           <div class="big-num" id="finalAvgMs">0.0 ms</div>
           <div class="sec-num" id="finalAvgSec">（約 0.000 秒）</div>
           <span class="rank-pill" id="rankPill">評定中</span>
         </div>
+
+        <div class="compare-box hidden" id="compareBox"></div>
 
         <div class="stats-grid">
           <div class="stat-item">
@@ -570,6 +716,7 @@
 
         <div class="btn-row">
           <button class="btn-primary" id="againBtn">再測一輪 (5次)</button>
+          <button class="btn-switch-mode" id="switchModeSummaryBtn">🎧 改測聽覺聲音 (5次)</button>
           <button class="btn-small" id="copyBtn">📋 複製實驗數據</button>
         </div>
         <div class="summary-hint">💡 按下簡報筆「下一頁 / 上一頁」或空白鍵即可直接再測一輪（按 Esc / R 返回首頁）</div>
@@ -586,10 +733,13 @@
 
   <script>
     const TOTAL_ROUNDS = 5;
+    let currentMode = 'visual'; // 'visual' | 'audio'
     let currentRound = 0;
     let reactionTimes = [];
     let waitDurations = [];
-    let historyAverages = [];
+    let historyRecords = []; // { mode, avg }
+    let lastVisualAvg = null;
+    let lastAudioAvg = null;
 
     // States: IDLE, WAITING, GO, FOUL, ROUND_DONE, FINISHED
     let state = 'IDLE';
@@ -634,7 +784,16 @@
     const zoneTitle = document.getElementById('zoneTitle');
     const zoneSubtitle = document.getElementById('zoneSubtitle');
     const zoneBadge = document.getElementById('zoneBadge');
+    const testSoundBtn = document.getElementById('testSoundBtn');
+    const modeVisualBtn = document.getElementById('modeVisualBtn');
+    const modeAudioBtn = document.getElementById('modeAudioBtn');
+    const modeTip = document.getElementById('modeTip');
     const summaryCard = document.getElementById('summaryCard');
+    const summaryTitle = document.getElementById('summaryTitle');
+    const summarySub = document.getElementById('summarySub');
+    const pathwayNote = document.getElementById('pathwayNote');
+    const compareBox = document.getElementById('compareBox');
+    const switchModeSummaryBtn = document.getElementById('switchModeSummaryBtn');
     const liveAvgText = document.getElementById('liveAvgText');
     const clickerPill = document.getElementById('clickerPill');
     const fsBtn = document.getElementById('fsBtn');
@@ -655,8 +814,8 @@
       }, 1400);
     }
 
-    function initAudio() {
-      if (!soundOn) return null;
+    function initAudio(force = false) {
+      if (!soundOn && !force) return null;
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (AudioContextClass) audioCtx = new AudioContextClass();
@@ -668,34 +827,59 @@
     }
 
     function beep(type) {
-      const ctx = initAudio();
+      // Force sound active for pure auditory stimulus & test button
+      const force = (type === 'audio_stimulus' || type === 'ready_tick');
+      const ctx = initAudio(force);
       if (!ctx) return;
       const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain);
-      gain.connect(ctx.destination);
 
-      if (type === 'go') {
+      if (type === 'audio_stimulus') {
+        // Clear, crisp 1000 Hz pure tone (180ms) for auditory reaction time test
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(880, now);
-        gain.gain.setValueAtTime(0.2, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.frequency.setValueAtTime(1000, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.55, now + 0.005);
+        gain.gain.setValueAtTime(0.55, now + 0.16);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.09);
+        osc.stop(now + 0.21);
+      } else if (type === 'ready_tick') {
+        // Subtle low tick so closed-eye user knows waiting started
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(340, now);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.045);
       } else if (type === 'hit') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(660, now);
         osc.frequency.exponentialRampToValueAtTime(1100, now + 0.08);
-        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.setValueAtTime(0.22, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
         osc.start(now);
         osc.stop(now + 0.09);
       } else if (type === 'foul') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(160, now);
         gain.gain.setValueAtTime(0.22, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
         osc.start(now);
         osc.stop(now + 0.24);
       } else if (type === 'done') {
@@ -712,6 +896,32 @@
           o.stop(now + idx * 0.08 + 0.2);
         });
       }
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      if (mode === 'visual') {
+        modeVisualBtn.className = 'mode-btn active-visual';
+        modeVisualBtn.setAttribute('aria-selected', 'true');
+        modeAudioBtn.className = 'mode-btn';
+        modeAudioBtn.setAttribute('aria-selected', 'false');
+        modeTip.textContent = '純視覺刺激：畫面由紅轉綠時不發聲，純測眼睛視覺反應時間';
+        soundBtn.disabled = false;
+        soundBtn.style.opacity = '1';
+        soundBtn.textContent = soundOn ? '🔊 音效開啟' : '🔇 音效靜音';
+      } else {
+        modeVisualBtn.className = 'mode-btn';
+        modeVisualBtn.setAttribute('aria-selected', 'false');
+        modeAudioBtn.className = 'mode-btn active-audio';
+        modeAudioBtn.setAttribute('aria-selected', 'true');
+        modeTip.textContent = '純聽覺刺激：畫面完全不變色，隨機秒數後發出「嗶！」聲（建議閉眼聆聽）';
+        // Ensure sound is on for auditory mode
+        soundOn = true;
+        soundBtn.textContent = '🔊 聽覺模式必開';
+        soundBtn.disabled = true;
+        soundBtn.style.opacity = '0.75';
+      }
+      resetAll();
     }
 
     function updateHUD() {
@@ -744,40 +954,59 @@
 
     function startWaitingRound() {
       clearTimeout(timerId);
+      initAudio(true); // Unlock Web Audio immediately on user gesture
       state = 'WAITING';
       stateChangedAt = performance.now();
       summaryCard.classList.add('hidden');
       zoneContent.style.display = 'block';
-      setZoneClass('state-wait');
+      testSoundBtn.classList.add('hidden');
 
       // Generate random wait time between 1.50s and 4.50s
       const randomMs = Math.floor(1500 + Math.random() * 3000);
       currentRandomWaitSec = (randomMs / 1000).toFixed(2);
 
-      zoneIcon.textContent = '🛑';
-      zoneTitle.textContent = '請等待變成綠色...';
-      zoneSubtitle.innerHTML = '系統正在隨機倒數中，畫面變色前<strong>請勿按下簡報筆或點擊</strong>！';
-      zoneBadge.textContent = `第 ${currentRound + 1} / ${TOTAL_ROUNDS} 次測定進行中`;
+      if (currentMode === 'visual') {
+        setZoneClass('state-wait');
+        zoneIcon.textContent = '🛑';
+        zoneTitle.textContent = '請等待變成綠色...';
+        zoneSubtitle.innerHTML = '系統正在隨機倒數中，畫面變色前<strong>請勿按下簡報筆或點擊</strong>！';
+        zoneBadge.textContent = `👁️ 視覺模式｜第 ${currentRound + 1} / ${TOTAL_ROUNDS} 次測定進行中`;
+      } else {
+        setZoneClass('state-audio-listen');
+        beep('ready_tick');
+        zoneIcon.textContent = '🎧';
+        zoneTitle.textContent = '請閉眼專心傾聽...';
+        zoneSubtitle.innerHTML = '畫面<strong>不會變色</strong>！聽到清脆的<strong>「嗶！」</strong>聲時，立即按下簡報筆或點擊！';
+        zoneBadge.textContent = `🎧 聽覺模式｜第 ${currentRound + 1} / ${TOTAL_ROUNDS} 次聆聽等待中`;
+      }
       updateHUD();
 
       timerId = setTimeout(() => {
-        triggerColorChange();
+        triggerStimulus();
       }, randomMs);
     }
 
-    function triggerColorChange() {
-      requestAnimationFrame(() => {
+    function triggerStimulus() {
+      if (currentMode === 'visual') {
+        // Pure visual stimulus: synchronize with paint frame, NO sound on green!
+        requestAnimationFrame(() => {
+          state = 'GO';
+          goTimestamp = performance.now();
+          stateChangedAt = goTimestamp;
+          setZoneClass('state-go');
+
+          zoneIcon.textContent = '⚡';
+          zoneTitle.textContent = '立即按下！！';
+          zoneSubtitle.textContent = `（本次隨機等待了 ${currentRandomWaitSec} 秒）快按簡報筆或點擊畫面！`;
+          zoneBadge.textContent = `👁️ 視覺模式｜第 ${currentRound + 1} / ${TOTAL_ROUNDS} 次 — 計時中`;
+        });
+      } else {
+        // Pure auditory stimulus: ZERO visual change! Only play crisp 1000Hz beep
         state = 'GO';
         goTimestamp = performance.now();
         stateChangedAt = goTimestamp;
-        setZoneClass('state-go');
-        beep('go');
-
-        zoneIcon.textContent = '⚡';
-        zoneTitle.textContent = '立即按下！！';
-        zoneSubtitle.textContent = `（本次隨機等待了 ${currentRandomWaitSec} 秒）快按簡報筆或點擊畫面！`;
-        zoneBadge.textContent = `第 ${currentRound + 1} / ${TOTAL_ROUNDS} 次測定 — 計時中`;
-      });
+        beep('audio_stimulus');
+      }
     }
 
     function handleUserTrigger() {
@@ -798,7 +1027,9 @@
         setZoneClass('state-foul');
         zoneIcon.textContent = '⚠️';
         zoneTitle.textContent = '太早按下囉！（搶快犯規）';
-        zoneSubtitle.textContent = '畫面還沒變成綠色就按下了，這一次不列入計算。';
+        zoneSubtitle.textContent = currentMode === 'visual'
+          ? '畫面還沒變成綠色就按下了，這一次不列入計算。'
+          : '還沒聽到「嗶！」聲就按下了，這一次不列入計算。';
         zoneBadge.textContent = `按簡報筆或點擊畫面，重新進行第 ${currentRound + 1} / ${TOTAL_ROUNDS} 次測定`;
       } else if (state === 'GO') {
         const rt = Math.max(1, now - goTimestamp);
@@ -817,18 +1048,19 @@
           setZoneClass('state-round-done');
           zoneIcon.textContent = '✅';
           zoneTitle.textContent = `${Math.round(rt)} ms （${(rt / 1000).toFixed(3)} 秒）`;
-          zoneSubtitle.innerHTML = `第 ${currentRound} 次測定完成！（隨機等待 ${currentRandomWaitSec} 秒後變色）`;
+          const cueLabel = currentMode === 'visual' ? '後變色' : '後響鈴';
+          zoneSubtitle.innerHTML = `第 ${currentRound} 次測定完成！（隨機等待 ${currentRandomWaitSec} 秒${cueLabel}）`;
           zoneBadge.textContent = `👉 按簡報筆或點擊畫面，繼續第 ${currentRound + 1} / ${TOTAL_ROUNDS} 次測定`;
         }
       }
     }
 
     function getRank(avgMs) {
-      if (avgMs < 200) return { label: '⚡ 閃電級神經反射 (<200ms)', color: '#38bdf8' };
-      if (avgMs < 250) return { label: '🦅 極速反應王 (200~250ms)', color: '#4ade80' };
-      if (avgMs < 310) return { label: '🎯 敏捷反應力 (250~310ms)', color: '#facc15' };
-      if (avgMs < 380) return { label: '🛡️ 穩定標準反應 (310~380ms)', color: '#e2e8f0' };
-      return { label: '🌱 沉著冷靜型 (>380ms)', color: '#fca5a5' };
+      if (avgMs < 180) return { label: '⚡ 閃電級神經反射 (<180ms)', color: '#38bdf8' };
+      if (avgMs < 235) return { label: '🦅 極速反應王 (180~235ms)', color: '#4ade80' };
+      if (avgMs < 300) return { label: '🎯 敏捷反應力 (235~300ms)', color: '#facc15' };
+      if (avgMs < 370) return { label: '🛡️ 穩定標準反應 (300~370ms)', color: '#e2e8f0' };
+      return { label: '🌱 沉著冷靜型 (>370ms)', color: '#fca5a5' };
     }
 
     function showFinalSummary() {
@@ -847,6 +1079,39 @@
       const variance = reactionTimes.reduce((acc, v) => acc + Math.pow(v - avg, 2), 0) / TOTAL_ROUNDS;
       const sd = Math.sqrt(variance);
 
+      if (currentMode === 'visual') {
+        lastVisualAvg = avg;
+        summaryTitle.textContent = '📊 五次【👁️ 視覺變色】反應統計報告';
+        summarySub.textContent = '已完成 5 次純視覺隨機變色反應測定';
+        pathwayNote.textContent = '🧬 視覺傳導路徑：眼睛(視網膜) → 視神經 → 大腦視覺區 → 運動區 → 脊髓 → 脊神經 → 手部肌肉';
+        switchModeSummaryBtn.textContent = '🎧 改測聽覺聲音 (5次)';
+      } else {
+        lastAudioAvg = avg;
+        summaryTitle.textContent = '📊 五次【🎧 聽覺聲音】反應統計報告';
+        summarySub.textContent = '已完成 5 次純聽覺隨機響鈴反應測定';
+        pathwayNote.textContent = '🧬 聽覺傳導路徑：耳朵(耳蝸) → 聽神經 → 大腦聽覺區 → 運動區 → 脊髓 → 脊神經 → 手部肌肉';
+        switchModeSummaryBtn.textContent = '👁️ 改測視覺變色 (5次)';
+      }
+
+      // Show Visual vs. Auditory Comparison if both have been completed!
+      if (lastVisualAvg !== null && lastAudioAvg !== null) {
+        const diff = lastVisualAvg - lastAudioAvg;
+        let diffText = '';
+        if (Math.abs(diff) < 1) {
+          diffText = '兩者幾乎一樣快！';
+        } else if (diff > 0) {
+          diffText = `🎧 聽覺比視覺快了 <strong>${diff.toFixed(1)} ms</strong>！`;
+        } else {
+          diffText = `👁️ 視覺比聽覺快了 <strong>${Math.abs(diff).toFixed(1)} ms</strong>！`;
+        }
+        compareBox.innerHTML =
+          `🆚 <strong>視覺 vs. 聽覺 5次平均對照</strong><br/>` +
+          `👁️ 視覺平均：<strong>${lastVisualAvg.toFixed(1)} ms</strong>　vs.　🎧 聽覺平均：<strong>${lastAudioAvg.toFixed(1)} ms</strong><br/>${diffText}`;
+        compareBox.classList.remove('hidden');
+      } else {
+        compareBox.classList.add('hidden');
+      }
+
       document.getElementById('finalAvgMs').textContent = `${avg.toFixed(1)} ms`;
       document.getElementById('finalAvgSec').textContent = `（約 ${(avg / 1000).toFixed(3)} 秒）`;
       document.getElementById('bestVal').textContent = `${Math.round(best)} ms`;
@@ -863,6 +1128,9 @@
       const barsArea = document.getElementById('barsArea');
       barsArea.innerHTML = '';
       const maxVal = Math.max(...reactionTimes, 350);
+      const barGrad = currentMode === 'visual'
+        ? 'linear-gradient(180deg, #4ade80, #16a34a)'
+        : 'linear-gradient(180deg, #c084fc, #7c3aed)';
 
       reactionTimes.forEach((rt, idx) => {
         const pct = Math.max(12, Math.min(100, (rt / maxVal) * 100));
@@ -870,23 +1138,24 @@
         col.className = 'bar-col';
         col.innerHTML = `
           <span class="bar-val">${Math.round(rt)}ms</span>
-          <div class="bar-rect" style="height: ${pct}%;"></div>
+          <div class="bar-rect" style="height: ${pct}%; background: ${barGrad};"></div>
           <span class="bar-name">第${idx + 1}次 (${waitDurations[idx]}s)</span>
         `;
         barsArea.appendChild(col);
       });
 
-      historyAverages.unshift(avg.toFixed(1));
-      if (historyAverages.length > 6) historyAverages.pop();
+      historyRecords.unshift({ mode: currentMode, avg: avg.toFixed(1) });
+      if (historyRecords.length > 6) historyRecords.pop();
       renderHistory();
     }
 
     function renderHistory() {
       historyList.innerHTML = '<span>歷次5次平均：</span>';
-      historyAverages.forEach((val, idx) => {
+      historyRecords.forEach((rec, idx) => {
         const chip = document.createElement('span');
         chip.className = 'history-chip';
-        chip.textContent = `#${historyAverages.length - idx}: ${val} ms`;
+        const icon = rec.mode === 'visual' ? '👁️' : '🎧';
+        chip.textContent = `${icon} #${historyRecords.length - idx}: ${rec.avg} ms`;
         historyList.appendChild(chip);
       });
     }
@@ -900,18 +1169,53 @@
       stateChangedAt = performance.now();
       summaryCard.classList.add('hidden');
       zoneContent.style.display = 'block';
-      setZoneClass('state-idle');
 
-      zoneIcon.textContent = '👆';
-      zoneTitle.textContent = '點擊畫面或按「簡報筆」開始測定';
-      zoneSubtitle.innerHTML = '當畫面由<strong>紅色（等待）</strong>經過隨機秒數變成<strong>綠色（立即按下）</strong>時，<br/>請以最快速度<strong>按下簡報筆（上下頁鍵）</strong>、空白鍵或點擊畫面！共進行 5 次測量。';
-      zoneBadge.textContent = '準備開始第 1 / 5 次測定（按簡報筆即可開始）';
+      if (currentMode === 'visual') {
+        setZoneClass('state-idle');
+        zoneIcon.textContent = '👁️';
+        zoneTitle.textContent = '【視覺變色】點擊或按簡報筆開始';
+        zoneSubtitle.innerHTML = '當畫面由<strong>紅色（等待）</strong>經過隨機秒數變成<strong>綠色（立即按下）</strong>時，<br/>請以最快速度<strong>按下簡報筆（上下頁鍵）</strong>、空白鍵或點擊畫面！共進行 5 次測量。';
+        zoneBadge.textContent = '👁️ 準備開始第 1 / 5 次視覺測定（按簡報筆即可開始）';
+        testSoundBtn.classList.add('hidden');
+      } else {
+        setZoneClass('state-audio-idle');
+        zoneIcon.textContent = '🎧';
+        zoneTitle.textContent = '【聽覺聲音】點擊或按簡報筆開始';
+        zoneSubtitle.innerHTML = '開始後畫面將維持深紫色<strong>不會變色</strong>（建議閉上眼睛聆聽），<br/>隨機等待 1.5～4.5 秒聽到<strong>「嗶！」</strong>聲瞬間，立即按下簡報筆或點擊！共進行 5 次測量。';
+        zoneBadge.textContent = '🎧 準備開始第 1 / 5 次聽覺測定（請確認喇叭/耳機音量）';
+        testSoundBtn.classList.remove('hidden');
+      }
       updateHUD();
     }
 
     // Event Listeners
+    modeVisualBtn.addEventListener('click', () => {
+      modeVisualBtn.blur();
+      if (currentMode !== 'visual') setMode('visual');
+    });
+
+    modeAudioBtn.addEventListener('click', () => {
+      modeAudioBtn.blur();
+      if (currentMode !== 'audio') setMode('audio');
+    });
+
+    testSoundBtn.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+    });
+
+    testSoundBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      testSoundBtn.blur();
+      beep('audio_stimulus');
+    });
+
+    switchModeSummaryBtn.addEventListener('click', () => {
+      switchModeSummaryBtn.blur();
+      setMode(currentMode === 'visual' ? 'audio' : 'visual');
+    });
+
     touchZone.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('.summary-card')) return;
+      if (e.target.closest('.summary-card') || e.target.closest('#testSoundBtn')) return;
       handleUserTrigger();
     });
 
@@ -970,6 +1274,7 @@
 
     soundBtn.addEventListener('click', () => {
       soundBtn.blur();
+      if (currentMode === 'audio') return;
       soundOn = !soundOn;
       soundBtn.textContent = soundOn ? '🔊 音效開啟' : '🔇 音效靜音';
     });
@@ -978,14 +1283,21 @@
       copyBtn.blur();
       if (reactionTimes.length < TOTAL_ROUNDS) return;
       const avg = (reactionTimes.reduce((a, b) => a + b, 0) / TOTAL_ROUNDS).toFixed(1);
+      const modeName = currentMode === 'visual' ? '視覺變色' : '聽覺聲音';
       const details = reactionTimes.map((t, i) => `第${i + 1}次(等${waitDurations[i]}s): ${Math.round(t)}ms`).join(', ');
-      const text = `【視覺變色反應時間測定】\n${details}\n五次平均反應時間：${avg} ms (${(avg / 1000).toFixed(3)} 秒)`;
+      let text = `【${modeName}反應時間測定】\n${details}\n五次平均反應時間：${avg} ms (${(avg / 1000).toFixed(3)} 秒)`;
+      if (lastVisualAvg !== null && lastAudioAvg !== null) {
+        text += `\n【視覺 vs. 聽覺對照】視覺 ${lastVisualAvg.toFixed(1)} ms / 聽覺 ${lastAudioAvg.toFixed(1)} ms`;
+      }
       navigator.clipboard.writeText(text).then(() => {
         const orig = copyBtn.textContent;
         copyBtn.textContent = '✅ 已複製數據！';
         setTimeout(() => { copyBtn.textContent = orig; }, 1800);
       });
     });
+
+    // Initialize default visual mode text cleanly
+    resetAll();
   </script>
 </body>
 </html>
