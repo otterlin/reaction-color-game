@@ -374,6 +374,338 @@
       transform: translateY(-2px);
     }
 
+    /* Student Name Bar inside Mode Bar */
+    .student-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+
+    .student-bar input {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 0.85rem;
+      outline: none;
+      padding: 3px 6px;
+      font-family: inherit;
+    }
+
+    .student-bar input::placeholder {
+      color: #94a3b8;
+    }
+
+    .student-bar input.seat-input {
+      width: 72px;
+      border-right: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .student-bar input.name-input {
+      width: 105px;
+    }
+
+    .cloud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+      display: inline-block;
+    }
+
+    .cloud-dot.connected {
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+    }
+
+    /* Upload Box on Summary Card */
+    .upload-box {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .upload-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .upload-input {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .upload-input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .btn-upload {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-upload:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .btn-upload:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+
+    .upload-msg {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: #bae6fd;
+    }
+
+    /* Class Visualization Dashboard Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 10, 22, 0.86);
+      backdrop-filter: blur(8px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .dash-modal {
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 18px;
+      width: min(98vw, 1140px);
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.8);
+    }
+
+    .dash-header {
+      padding: 14px 22px;
+      background: rgba(15, 23, 42, 0.98);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dash-header h2 {
+      font-size: 1.2rem;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dash-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .config-panel {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+
+    .config-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .config-row input {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .share-qr-row {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .share-qr-row.hidden {
+      display: none;
+    }
+
+    .share-qr-img {
+      width: 84px;
+      height: 84px;
+      background: #ffffff;
+      padding: 4px;
+      border-radius: 8px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .kpi-card .k-lbl {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .kpi-card .k-val {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-cyan);
+    }
+
+    .dash-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--accent-cyan);
+      color: #091526;
+      border-color: var(--accent-cyan);
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+    }
+
+    .viz-card {
+      background: rgba(30, 41, 59, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .viz-card h3 {
+      font-size: 0.98rem;
+      color: #f8fafc;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .viz-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .records-wrap {
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 14px 16px;
+      overflow-x: auto;
+    }
+
+    .records-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .records-table th, .records-table td {
+      padding: 8px 10px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      white-space: nowrap;
+    }
+
+    .records-table th {
+      color: var(--accent-cyan);
+      background: rgba(15, 23, 42, 0.7);
+      font-weight: 700;
+    }
+
+    .records-table td.name-col {
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .trend-fast { color: #4ade80; font-weight: 700; }
+    .trend-slow { color: #f87171; font-weight: 700; }
+
+    @media (max-width: 820px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
     .zone-content {
       max-width: 620px;
       pointer-events: none;
@@ -646,6 +978,9 @@
     </div>
 
     <div class="top-actions">
+      <button class="btn-small" id="openDashBtn" title="開啟全班即時視覺化統計與雲端設定">
+        <span class="cloud-dot" id="cloudDot"></span> 📊 全班統計看板
+      </button>
       <span class="clicker-pill" id="clickerPill" title="支援無線簡報筆上下頁鍵、方向鍵、空白鍵與 Enter 鍵">🖊️ 簡報筆已就緒</span>
       <button class="btn-small" id="fsBtn" title="切換全螢幕投影">⛶ 全螢幕</button>
       <button class="btn-small" id="soundBtn">🔊 音效開啟</button>
@@ -657,6 +992,11 @@
     <div class="mode-switch" role="tablist" aria-label="切換測定感官模式">
       <button class="mode-btn active-visual" id="modeVisualBtn" role="tab" aria-selected="true">👁️ 視覺變色測定</button>
       <button class="mode-btn" id="modeAudioBtn" role="tab" aria-selected="false">🎧 聽覺聲音測定</button>
+    </div>
+    <div class="student-bar" title="填寫座號與姓名，完成 5 次後可一鍵上傳至全班 Google 試算表">
+      <span>👤</span>
+      <input type="text" id="topSeatInput" class="seat-input" placeholder="座號(選)" maxlength="10" />
+      <input type="text" id="topNameInput" class="name-input" placeholder="請輸入姓名" maxlength="16" />
     </div>
     <span class="mode-tip" id="modeTip">純視覺刺激：畫面由紅轉綠時不發聲，純測眼睛視覺反應時間</span>
   </div>
@@ -714,15 +1054,140 @@
           <div class="bars-area" id="barsArea"></div>
         </div>
 
+        <!-- Cloud Upload to Google Sheets -->
+        <div class="upload-box">
+          <div class="upload-row">
+            <input type="text" id="sumSeatInput" class="upload-input" style="width:82px;" placeholder="座號" maxlength="10" />
+            <input type="text" id="sumNameInput" class="upload-input" style="flex:1; min-width:120px;" placeholder="請輸入姓名以送出全班統計" maxlength="16" />
+            <button class="btn-upload" id="uploadSheetBtn" type="button">☁️ 上傳五次數據</button>
+          </div>
+          <div class="upload-msg" id="uploadMsg">💡 填寫姓名後點擊上傳，即可即時匯入全班 Google 試算表與趨勢圖！</div>
+        </div>
+
         <div class="btn-row">
           <button class="btn-primary" id="againBtn">再測一輪 (5次)</button>
           <button class="btn-switch-mode" id="switchModeSummaryBtn">🎧 改測聽覺聲音 (5次)</button>
-          <button class="btn-small" id="copyBtn">📋 複製實驗數據</button>
+          <button class="btn-small" id="viewClassFromSumBtn">📊 全班趨勢圖</button>
+          <button class="btn-small" id="copyBtn">📋 複製數據</button>
         </div>
         <div class="summary-hint">💡 按下簡報筆「下一頁 / 上一頁」或空白鍵即可直接再測一輪（按 Esc / R 返回首頁）</div>
       </div>
     </div>
   </main>
+
+  <!-- Class Live Visualization Dashboard Modal -->
+  <div class="modal-backdrop" id="dashboardModal" role="dialog" aria-modal="true" aria-label="全班即時反應時間統計看板">
+    <div class="dash-modal">
+      <div class="dash-header">
+        <h2>📊 全班反應時間即時統計與五次趨勢看板</h2>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span id="dashUpdatedText" style="font-size:0.78rem; color:var(--text-muted);">尚未連線雲端</span>
+          <button class="btn-small" id="toggleAutoRefreshBtn">🔄 自動更新：關</button>
+          <button class="btn-small" id="refreshDashBtn">⟳ 立即更新</button>
+          <button class="btn-small" id="demoDataBtn" title="尚未建立 Google Sheet 前可先預覽全班 28 人圖表效果">🧪 預覽 28 人示範數據</button>
+          <button class="btn-small" id="closeDashBtn" style="border-color:#f87171; color:#fca5a5;">✕ 關閉</button>
+        </div>
+      </div>
+
+      <div class="dash-body">
+        <!-- Google Apps Script URL Config -->
+        <div class="config-panel">
+          <div class="config-row">
+            <strong style="font-size:0.86rem; color:var(--accent-cyan);">☁️ Google Apps Script 網址：</strong>
+            <input type="text" id="apiUrlInput" class="upload-input" placeholder="貼上部署後的 https://script.google.com/macros/s/.../exec 網址" />
+            <button class="btn-upload" id="saveApiBtn" type="button">儲存並連線</button>
+          </div>
+          <div class="share-qr-row hidden" id="shareQrRow">
+            <img class="share-qr-img" id="shareQrImg" src="" alt="學生專屬上傳 QR Code" />
+            <div style="flex:1; min-width:220px;">
+              <div style="font-size:0.86rem; font-weight:700; color:#4ade80; margin-bottom:4px;">
+                📱 學生專屬免設定連線 QR Code（平板掃描即自動連線至您的 Google 試算表！）
+              </div>
+              <div id="studentShareUrl" style="font-size:0.76rem; color:#cbd5e1; word-break:break-all; margin-bottom:6px;"></div>
+              <button class="btn-small" id="copyStudentUrlBtn" type="button">🔗 複製學生專屬連結</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Mode Pills -->
+        <div class="dash-tabs">
+          <div class="filter-pills" id="dashFilterPills">
+            <button class="filter-pill active" data-filter="all">全部數據</button>
+            <button class="filter-pill" data-filter="visual">👁️ 視覺變色</button>
+            <button class="filter-pill" data-filter="audio">🎧 聽覺聲音</button>
+            <button class="filter-pill" data-filter="compare">🆚 視覺 vs. 聽覺雙線對照</button>
+          </div>
+          <span id="dashModeNote" style="font-size:0.8rem; color:var(--text-muted);">呈現全班第 1～5 次各次平均與練習效應趨勢</span>
+        </div>
+
+        <!-- 4 KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="k-lbl">👥 上傳人次</div>
+            <div class="k-val" id="kpiCount">0 人</div>
+          </div>
+          <div class="kpi-card">
+            <div class="k-lbl">⏱️ 全班五次總平均</div>
+            <div class="k-val" id="kpiAvg" style="color:var(--accent-green);">-- ms</div>
+          </div>
+          <div class="kpi-card">
+            <div class="k-lbl">📉 練習效應（第5－第1次）</div>
+            <div class="k-val" id="kpiImprove">-- ms</div>
+          </div>
+          <div class="kpi-card">
+            <div class="k-lbl">⚡ 班上最快 5 次平均</div>
+            <div class="k-val" id="kpiBest" style="color:#facc15;">-- ms</div>
+          </div>
+        </div>
+
+        <!-- 2 Charts: 5-Round Trend Line + Distribution Histogram -->
+        <div class="charts-grid">
+          <div class="viz-card">
+            <h3>
+              <span>📈 全班第 1 ～ 5 次各次平均趨勢折線圖</span>
+              <span style="font-size:0.75rem; color:var(--text-muted);" id="trendSubtitle">虛線＝五次總平均</span>
+            </h3>
+            <svg id="trendSvg" class="viz-svg" viewBox="0 0 600 270"></svg>
+          </div>
+
+          <div class="viz-card">
+            <h3>
+              <span>📊 全班五次平均分佈直方圖</span>
+              <span style="font-size:0.75rem; color:var(--text-muted);">常態分佈檢視 (ms)</span>
+            </h3>
+            <svg id="histSvg" class="viz-svg" viewBox="0 0 440 270"></svg>
+          </div>
+        </div>
+
+        <!-- Student Records Table -->
+        <div class="records-wrap">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="font-size:0.95rem;">📋 全班學生五次測定明細（最新上傳在前）</strong>
+            <span style="font-size:0.78rem; color:var(--text-muted);" id="recordsCountNote">共 0 筆紀錄</span>
+          </div>
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th>座號</th>
+                <th>姓名</th>
+                <th>模式</th>
+                <th>第1次</th>
+                <th>第2次</th>
+                <th>第3次</th>
+                <th>第4次</th>
+                <th>第5次</th>
+                <th>五次平均</th>
+                <th>第5-第1趨勢</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTbody">
+              <tr><td colspan="10" style="color:var(--text-muted); padding:20px;">尚無數據，請連線 Google Apps Script 或點擊上方「🧪 預覽 28 人示範數據」。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <footer>
     <div>💡 支援<strong>無線簡報筆（上下頁鍵 / 方向鍵）</strong>、滑鼠點擊、平板觸控與空白鍵操作。</div>
@@ -1147,6 +1612,17 @@
       historyRecords.unshift({ mode: currentMode, avg: avg.toFixed(1) });
       if (historyRecords.length > 6) historyRecords.pop();
       renderHistory();
+
+      // Prepare Cloud Upload box for this newly finished session
+      uploadedCurrentSession = false;
+      uploadSheetBtn.disabled = false;
+      uploadSheetBtn.textContent = '☁️ 上傳五次數據';
+      sumNameInput.value = topNameInput.value;
+      sumSeatInput.value = topSeatInput.value;
+      uploadMsg.style.color = '#bae6fd';
+      uploadMsg.textContent = gasApiUrl
+        ? '✅ 已連線至全班 Google 試算表！確認姓名後點擊「☁️ 上傳五次數據」即可匯入全班趨勢圖。'
+        : '💡 填寫姓名後點擊「☁️ 上傳五次數據」（老師可先點右上角「📊 全班統計看板」貼上 Google Apps Script 網址）。';
     }
 
     function renderHistory() {
@@ -1223,6 +1699,17 @@
     window.addEventListener('keydown', (e) => {
       if (e.repeat) return;
 
+      // Never hijack keys while typing in an input field or while dashboard modal is open
+      const activeTag = document.activeElement ? document.activeElement.tagName : '';
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') {
+        if (e.code === 'Escape') document.activeElement.blur();
+        return;
+      }
+      if (dashboardModal.classList.contains('open')) {
+        if (e.code === 'Escape') closeDashboard();
+        return;
+      }
+
       // Esc or R resets to start screen
       if (e.code === 'Escape' || e.code === 'KeyR') {
         if (e.code === 'KeyR' && (e.ctrlKey || e.metaKey)) return; // allow browser reload Ctrl+R
@@ -1296,7 +1783,540 @@
       });
     });
 
-    // Initialize default visual mode text cleanly
+    // ================= GOOGLE SHEETS + CLASS VISUALIZATION DASHBOARD =================
+    const STORAGE_KEY_API = 'reaction_gas_api_url';
+    const STORAGE_KEY_NAME = 'reaction_student_name';
+    const STORAGE_KEY_SEAT = 'reaction_student_seat';
+
+    const openDashBtn = document.getElementById('openDashBtn');
+    const viewClassFromSumBtn = document.getElementById('viewClassFromSumBtn');
+    const closeDashBtn = document.getElementById('closeDashBtn');
+    const dashboardModal = document.getElementById('dashboardModal');
+    const cloudDot = document.getElementById('cloudDot');
+    const topNameInput = document.getElementById('topNameInput');
+    const topSeatInput = document.getElementById('topSeatInput');
+    const sumNameInput = document.getElementById('sumNameInput');
+    const sumSeatInput = document.getElementById('sumSeatInput');
+    const uploadSheetBtn = document.getElementById('uploadSheetBtn');
+    const uploadMsg = document.getElementById('uploadMsg');
+
+    const apiUrlInput = document.getElementById('apiUrlInput');
+    const saveApiBtn = document.getElementById('saveApiBtn');
+    const shareQrRow = document.getElementById('shareQrRow');
+    const shareQrImg = document.getElementById('shareQrImg');
+    const studentShareUrl = document.getElementById('studentShareUrl');
+    const copyStudentUrlBtn = document.getElementById('copyStudentUrlBtn');
+    const refreshDashBtn = document.getElementById('refreshDashBtn');
+    const toggleAutoRefreshBtn = document.getElementById('toggleAutoRefreshBtn');
+    const demoDataBtn = document.getElementById('demoDataBtn');
+    const dashUpdatedText = document.getElementById('dashUpdatedText');
+    const dashFilterPills = Array.from(document.querySelectorAll('#dashFilterPills .filter-pill'));
+
+    let gasApiUrl = '';
+    let uploadedCurrentSession = false;
+    let activeDashFilter = 'all'; // 'all' | 'visual' | 'audio' | 'compare'
+    let classRecords = []; // { seat, name, mode, modeLabel, times:[t1..t5], avg, sd, diff51 }
+    let autoRefreshTimer = null;
+    let autoRefreshOn = false;
+
+    // Load saved student info & API URL (URL ?api= takes top priority for student QR scanning!)
+    function initCloudSettings() {
+      const params = new URLSearchParams(window.location.search);
+      const urlApi = params.get('api');
+      if (urlApi && urlApi.startsWith('https://script.google.com/')) {
+        gasApiUrl = urlApi.trim();
+        localStorage.setItem(STORAGE_KEY_API, gasApiUrl);
+      } else {
+        gasApiUrl = (localStorage.getItem(STORAGE_KEY_API) || '').trim();
+      }
+
+      const savedName = localStorage.getItem(STORAGE_KEY_NAME) || '';
+      const savedSeat = localStorage.getItem(STORAGE_KEY_SEAT) || '';
+      topNameInput.value = savedName;
+      sumNameInput.value = savedName;
+      topSeatInput.value = savedSeat;
+      sumSeatInput.value = savedSeat;
+
+      updateApiUI();
+    }
+
+    function updateApiUI() {
+      apiUrlInput.value = gasApiUrl;
+      if (gasApiUrl) {
+        cloudDot.classList.add('connected');
+        const baseUrl = window.location.origin + window.location.pathname;
+        const shareLink = `${baseUrl}?api=${encodeURIComponent(gasApiUrl)}`;
+        studentShareUrl.textContent = shareLink;
+        shareQrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(shareLink)}`;
+        shareQrRow.classList.remove('hidden');
+      } else {
+        cloudDot.classList.remove('connected');
+        shareQrRow.classList.add('hidden');
+      }
+    }
+
+    function syncNameInputs(src) {
+      const val = src.value;
+      topNameInput.value = val;
+      sumNameInput.value = val;
+      localStorage.setItem(STORAGE_KEY_NAME, val.trim());
+    }
+
+    function syncSeatInputs(src) {
+      const val = src.value;
+      topSeatInput.value = val;
+      sumSeatInput.value = val;
+      localStorage.setItem(STORAGE_KEY_SEAT, val.trim());
+    }
+
+    topNameInput.addEventListener('input', () => syncNameInputs(topNameInput));
+    sumNameInput.addEventListener('input', () => syncNameInputs(sumNameInput));
+    topSeatInput.addEventListener('input', () => syncSeatInputs(topSeatInput));
+    sumSeatInput.addEventListener('input', () => syncSeatInputs(sumSeatInput));
+
+    // Upload 5-trial data to Google Apps Script
+    async function uploadToGoogleSheet() {
+      if (reactionTimes.length < TOTAL_ROUNDS) return;
+      const name = sumNameInput.value.trim();
+      const seat = sumSeatInput.value.trim();
+
+      if (!name) {
+        uploadMsg.style.color = '#fca5a5';
+        uploadMsg.textContent = '⚠️ 請先輸入您的姓名再送出！';
+        sumNameInput.focus();
+        return;
+      }
+
+      if (!gasApiUrl) {
+        uploadMsg.style.color = '#fde047';
+        uploadMsg.textContent = '⚠️ 尚未設定 Google Apps Script 網址！請點右上角「📊 全班統計看板」貼上網址（或掃描老師提供的 QR Code）。';
+        return;
+      }
+
+      if (uploadedCurrentSession) {
+        uploadMsg.style.color = '#86efac';
+        uploadMsg.textContent = '✅ 本輪五次數據已上傳完成，請勿重複送出。';
+        return;
+      }
+
+      const rTimes = reactionTimes.map(t => Math.round(t));
+      const avg = Number((rTimes.reduce((a, b) => a + b, 0) / TOTAL_ROUNDS).toFixed(1));
+      const variance = rTimes.reduce((acc, v) => acc + Math.pow(v - avg, 2), 0) / TOTAL_ROUNDS;
+      const sd = Number(Math.sqrt(variance).toFixed(1));
+
+      uploadSheetBtn.disabled = true;
+      uploadSheetBtn.textContent = '⏳ 上傳中...';
+      uploadMsg.style.color = '#bae6fd';
+      uploadMsg.textContent = '正在將五次反應時間數據寫入 Google 試算表...';
+
+      try {
+        const res = await fetch(gasApiUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            name: name,
+            seat: seat,
+            mode: currentMode,
+            times: rTimes,
+            avg: avg,
+            sd: sd
+          })
+        });
+
+        let ok = res.ok;
+        let errMsg = '';
+        try {
+          const data = await res.json();
+          ok = !!data.ok;
+          errMsg = data.error || '';
+        } catch (_) {
+          // Opaque/redirect fallback treated as success if HTTP ok
+        }
+
+        if (ok) {
+          uploadedCurrentSession = true;
+          uploadSheetBtn.textContent = '✅ 已上傳至全班';
+          uploadMsg.style.color = '#4ade80';
+          uploadMsg.textContent = `🎉 ${name} 的 5 次數據（平均 ${avg} ms）已成功寫入全班 Google 試算表！`;
+        } else {
+          throw new Error(errMsg || '伺服器回應異常');
+        }
+      } catch (err) {
+        uploadSheetBtn.disabled = false;
+        uploadSheetBtn.textContent = '☁️ 重新上傳';
+        uploadMsg.style.color = '#fca5a5';
+        uploadMsg.textContent = `❌ 上傳失敗：${err.message}（請確認 Apps Script 權限已設為「所有人」）`;
+      }
+    }
+
+    uploadSheetBtn.addEventListener('click', () => {
+      uploadSheetBtn.blur();
+      uploadToGoogleSheet();
+    });
+
+    // Fetch live class records from Google Apps Script (doGet)
+    async function fetchClassStats() {
+      if (!gasApiUrl) {
+        dashUpdatedText.textContent = '尚未填入 Apps Script 網址（可先點「🧪 預覽 28 人示範數據」）';
+        renderDashboard();
+        return;
+      }
+
+      dashUpdatedText.textContent = '⏳ 正在讀取 Google 試算表數據...';
+      try {
+        const sep = gasApiUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${gasApiUrl}${sep}mode=all&_t=${Date.now()}`, { redirect: 'follow' });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || '讀取失敗');
+        classRecords = Array.isArray(data.records) ? data.records : [];
+        dashUpdatedText.textContent = `✅ 雲端已同步 (${data.updatedAt || new Date().toLocaleTimeString()})`;
+        renderDashboard();
+      } catch (err) {
+        dashUpdatedText.textContent = `❌ 讀取失敗：${err.message}`;
+      }
+    }
+
+    function computeGroupStats(list) {
+      if (!list.length) {
+        return { count: 0, roundMeans: [0, 0, 0, 0, 0], overallMean: 0, bestAvg: 0, improveMean: 0 };
+      }
+      const sums = [0, 0, 0, 0, 0];
+      let avgSum = 0;
+      let best = Infinity;
+      list.forEach(r => {
+        for (let i = 0; i < 5; i++) sums[i] += Number(r.times[i]);
+        avgSum += Number(r.avg);
+        if (Number(r.avg) < best) best = Number(r.avg);
+      });
+      const roundMeans = sums.map(s => Number((s / list.length).toFixed(1)));
+      const overallMean = Number((avgSum / list.length).toFixed(1));
+      const improveMean = Number((roundMeans[4] - roundMeans[0]).toFixed(1));
+      return { count: list.length, roundMeans, overallMean, bestAvg: Number(best.toFixed(1)), improveMean };
+    }
+
+    function renderDashboard() {
+      const visualList = classRecords.filter(r => r.mode === 'visual');
+      const audioList = classRecords.filter(r => r.mode === 'audio');
+      const filteredList = activeDashFilter === 'visual'
+        ? visualList
+        : (activeDashFilter === 'audio' ? audioList : classRecords);
+
+      const st = computeGroupStats(filteredList);
+
+      // Update 4 KPI Cards
+      document.getElementById('kpiCount').textContent = `${st.count} 人次`;
+      document.getElementById('kpiAvg').textContent = st.count ? `${st.overallMean} ms` : '-- ms';
+      document.getElementById('kpiBest').textContent = st.count ? `${st.bestAvg} ms` : '-- ms';
+      const impEl = document.getElementById('kpiImprove');
+      if (!st.count) {
+        impEl.textContent = '-- ms';
+        impEl.style.color = '#94a3b8';
+      } else {
+        const sign = st.improveMean > 0 ? '+' : '';
+        impEl.textContent = `${sign}${st.improveMean} ms`;
+        impEl.style.color = st.improveMean <= 0 ? '#4ade80' : '#f87171';
+      }
+
+      // Render SVG 1: 5-Round Class Average Trend Line Chart
+      renderTrendSvg(filteredList, visualList, audioList);
+
+      // Render SVG 2: Class 5-Trial Average Distribution Histogram
+      renderHistogramSvg(filteredList);
+
+      // Render Table
+      const tbody = document.getElementById('recordsTbody');
+      document.getElementById('recordsCountNote').textContent = `共 ${filteredList.length} 筆紀錄`;
+      if (!filteredList.length) {
+        tbody.innerHTML = '<tr><td colspan="10" style="color:var(--text-muted); padding:20px;">目前此篩選條件下尚無學生數據。</td></tr>';
+      } else {
+        tbody.innerHTML = filteredList.map(r => {
+          const diff = Number((r.times[4] - r.times[0]).toFixed(0));
+          const diffCls = diff <= 0 ? 'trend-fast' : 'trend-slow';
+          const diffStr = diff <= 0 ? `${diff} ms (變快)` : `+${diff} ms (變慢)`;
+          const modeBadge = r.mode === 'audio' ? '🎧 聽覺' : '👁️ 視覺';
+          return `
+            <tr>
+              <td>${escapeHtml(r.seat || '-')}</td>
+              <td class="name-col">${escapeHtml(r.name)}</td>
+              <td>${modeBadge}</td>
+              <td>${Math.round(r.times[0])}</td>
+              <td>${Math.round(r.times[1])}</td>
+              <td>${Math.round(r.times[2])}</td>
+              <td>${Math.round(r.times[3])}</td>
+              <td>${Math.round(r.times[4])}</td>
+              <td style="font-weight:800; color:#4ade80;">${Number(r.avg).toFixed(1)} ms</td>
+              <td class="${diffCls}">${diffStr}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function renderTrendSvg(filteredList, visualList, audioList) {
+      const svg = document.getElementById('trendSvg');
+      const W = 600, H = 270;
+      const padL = 56, padR = 36, padT = 36, padB = 42;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const isCompare = (activeDashFilter === 'compare');
+      const seriesList = [];
+
+      if (isCompare) {
+        const vst = computeGroupStats(visualList);
+        const ast = computeGroupStats(audioList);
+        if (vst.count) seriesList.push({ label: `👁️ 視覺 (${vst.count}人, 均${vst.overallMean}ms)`, data: vst.roundMeans, overall: vst.overallMean, color: '#4ade80' });
+        if (ast.count) seriesList.push({ label: `🎧 聽覺 (${ast.count}人, 均${ast.overallMean}ms)`, data: ast.roundMeans, overall: ast.overallMean, color: '#c084fc' });
+        document.getElementById('trendSubtitle').textContent = '綠線＝視覺各次平均｜紫線＝聽覺各次平均';
+      } else {
+        const st = computeGroupStats(filteredList);
+        const color = activeDashFilter === 'audio' ? '#c084fc' : '#38bdf8';
+        if (st.count) seriesList.push({ label: `全班各次平均 (${st.count}人)`, data: st.roundMeans, overall: st.overallMean, color });
+        document.getElementById('trendSubtitle').textContent = st.count ? `虛線＝全班五次總平均 (${st.overallMean} ms)` : '等待學生上傳數據';
+      }
+
+      if (!seriesList.length) {
+        svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#94a3b8" font-size="14">尚無數據可繪製全班趨勢折線圖</text>`;
+        return;
+      }
+
+      const allVals = seriesList.flatMap(s => s.data);
+      const minV = Math.max(0, Math.floor((Math.min(...allVals) - 25) / 20) * 20);
+      const maxV = Math.ceil((Math.max(...allVals) + 25) / 20) * 20;
+      const span = Math.max(40, maxV - minV);
+
+      const xOf = (i) => padL + (i * plotW) / 4;
+      const yOf = (v) => padT + plotH - ((v - minV) / span) * plotH;
+
+      let html = '';
+
+      // Horizontal Grid Lines & Y-Axis Labels
+      for (let step = 0; step <= 4; step++) {
+        const val = minV + (span * step) / 4;
+        const y = yOf(val);
+        html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>`;
+        html += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#94a3b8" font-size="11">${Math.round(val)}</text>`;
+      }
+
+      // X-Axis Labels (第1次 ~ 第5次)
+      for (let i = 0; i < 5; i++) {
+        const x = xOf(i);
+        html += `<text x="${x}" y="${H - 14}" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="bold">第 ${i + 1} 次</text>`;
+      }
+
+      // Overall mean dashed reference line (when single series)
+      if (!isCompare && seriesList.length === 1) {
+        const ov = seriesList[0].overall;
+        const oy = yOf(ov);
+        html += `<line x1="${padL}" y1="${oy}" x2="${W - padR}" y2="${oy}" stroke="#facc15" stroke-width="1.8" stroke-dasharray="6,4"/>`;
+        html += `<text x="${W - padR}" y="${oy - 6}" text-anchor="end" fill="#facc15" font-size="11" font-weight="bold">五次總平均 ${ov} ms</text>`;
+      }
+
+      // Draw each series line + glowing dots + numeric tags
+      seriesList.forEach((s, sIdx) => {
+        const pts = s.data.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
+        html += `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+        s.data.forEach((v, i) => {
+          const cx = xOf(i);
+          const cy = yOf(v);
+          const labelY = isCompare ? (sIdx === 0 ? cy - 12 : cy + 18) : cy - 12;
+          html += `<circle cx="${cx}" cy="${cy}" r="5.5" fill="#0f172a" stroke="${s.color}" stroke-width="3"/>`;
+          html += `<text x="${cx}" y="${labelY}" text-anchor="middle" fill="${s.color}" font-size="11.5" font-weight="bold">${v}</text>`;
+        });
+      });
+
+      // Legend at top left
+      seriesList.forEach((s, idx) => {
+        const lx = padL + idx * 235;
+        html += `<circle cx="${lx + 6}" cy="16" r="5" fill="${s.color}"/>`;
+        html += `<text x="${lx + 16}" y="20" fill="#e2e8f0" font-size="11.5" font-weight="bold">${s.label}</text>`;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    function renderHistogramSvg(list) {
+      const svg = document.getElementById('histSvg');
+      const W = 440, H = 270;
+      const padL = 36, padR = 16, padT = 32, padB = 46;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      if (!list.length) {
+        svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#94a3b8" font-size="14">尚無數據可繪製全班常態分佈圖</text>`;
+        return;
+      }
+
+      const bins = [
+        { label: '<160', min: 0, max: 160, count: 0 },
+        { label: '160-200', min: 160, max: 200, count: 0 },
+        { label: '200-240', min: 200, max: 240, count: 0 },
+        { label: '240-280', min: 240, max: 280, count: 0 },
+        { label: '280-320', min: 280, max: 320, count: 0 },
+        { label: '320+', min: 320, max: 99999, count: 0 }
+      ];
+
+      list.forEach(r => {
+        const v = Number(r.avg);
+        const b = bins.find(bin => v >= bin.min && v < bin.max);
+        if (b) b.count++;
+      });
+
+      const maxCount = Math.max(...bins.map(b => b.count), 1);
+      const colW = plotW / bins.length;
+      const barW = Math.min(42, colW - 14);
+
+      let html = `<line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="rgba(148,163,184,0.35)" stroke-width="1.2"/>`;
+
+      bins.forEach((b, i) => {
+        const h = (b.count / maxCount) * plotH;
+        const x = padL + i * colW + (colW - barW) / 2;
+        const y = padT + plotH - h;
+        const fill = activeDashFilter === 'audio' ? '#a855f7' : '#38bdf8';
+        if (b.count > 0) {
+          html += `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="5" fill="${fill}" opacity="0.88"/>`;
+          html += `<text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="bold">${b.count}人</text>`;
+        }
+        html += `<text x="${x + barW / 2}" y="${H - 18}" text-anchor="middle" fill="#cbd5e1" font-size="10.5">${b.label}</text>`;
+      });
+
+      html += `<text x="${W / 2}" y="${H - 3}" text-anchor="middle" fill="#94a3b8" font-size="10">五次平均反應時間區間 (ms)</text>`;
+      svg.innerHTML = html;
+    }
+
+    function loadDemoData() {
+      const names = [
+        '陳品睿', '林宥廷', '黃語彤', '張子軒', '李品妍', '王冠宇', '吳思妤', '劉承翰',
+        '蔡宜臻', '楊柏翰', '許芷晴', '鄭宇辰', '謝心語', '郭秉宸', '曾詠晴', '洪楷翔',
+        '邱沛珊', '周彥廷', '徐子晴', '孫浩宇', '胡羽彤', '朱昱安', '高若寧', '羅丞佑',
+        '梁予晴', '宋晨希', '唐子恩', '范芯瑀'
+      ];
+      const demo = [];
+      names.forEach((name, idx) => {
+        const seat = `${String(idx + 1).padStart(2, '0')}號`;
+        const isAudio = idx >= 18; // 18 visual + 10 audio
+        const base = isAudio ? (182 + (idx % 5) * 9) : (228 + (idx % 7) * 11);
+        const isFatigueOutlier = (idx === 14 || idx === 25); // 2 realistic fatigue outliers for class discussion!
+        const trendStep = isFatigueOutlier ? 12 : -9;
+        const times = [0, 1, 2, 3, 4].map(k => {
+          const jitter = Math.round((Math.sin(idx * 3.1 + k * 2.3) * 14));
+          return Math.max(125, Math.round(base + k * trendStep + jitter));
+        });
+        const avg = Number((times.reduce((a, b) => a + b, 0) / 5).toFixed(1));
+        const variance = times.reduce((acc, v) => acc + Math.pow(v - avg, 2), 0) / 5;
+        const sd = Number(Math.sqrt(variance).toFixed(1));
+        demo.push({
+          seat,
+          name,
+          mode: isAudio ? 'audio' : 'visual',
+          modeLabel: isAudio ? '聽覺聲音' : '視覺變色',
+          times,
+          avg,
+          sd,
+          diff51: times[4] - times[0]
+        });
+      });
+      classRecords = demo;
+      dashUpdatedText.textContent = '🧪 目前顯示：全班 28 人示範數據（含視覺 18 人 + 聽覺 10 人）';
+      renderDashboard();
+    }
+
+    function openDashboard() {
+      dashboardModal.classList.add('open');
+      if (gasApiUrl) {
+        fetchClassStats();
+      } else {
+        renderDashboard();
+      }
+    }
+
+    function closeDashboard() {
+      dashboardModal.classList.remove('open');
+      if (autoRefreshTimer) {
+        clearInterval(autoRefreshTimer);
+        autoRefreshTimer = null;
+        autoRefreshOn = false;
+        toggleAutoRefreshBtn.textContent = '🔄 自動更新：關';
+      }
+    }
+
+    openDashBtn.addEventListener('click', () => {
+      openDashBtn.blur();
+      openDashboard();
+    });
+
+    viewClassFromSumBtn.addEventListener('click', () => {
+      viewClassFromSumBtn.blur();
+      openDashboard();
+    });
+
+    closeDashBtn.addEventListener('click', closeDashboard);
+    dashboardModal.addEventListener('click', (e) => {
+      if (e.target === dashboardModal) closeDashboard();
+    });
+
+    saveApiBtn.addEventListener('click', () => {
+      const val = apiUrlInput.value.trim();
+      gasApiUrl = val;
+      localStorage.setItem(STORAGE_KEY_API, gasApiUrl);
+      updateApiUI();
+      if (gasApiUrl) {
+        fetchClassStats();
+      } else {
+        dashUpdatedText.textContent = '已清除雲端網址';
+      }
+    });
+
+    copyStudentUrlBtn.addEventListener('click', () => {
+      const link = studentShareUrl.textContent;
+      if (!link) return;
+      navigator.clipboard.writeText(link).then(() => {
+        const orig = copyStudentUrlBtn.textContent;
+        copyStudentUrlBtn.textContent = '✅ 已複製學生連線網址！';
+        setTimeout(() => { copyStudentUrlBtn.textContent = orig; }, 1800);
+      });
+    });
+
+    refreshDashBtn.addEventListener('click', () => {
+      refreshDashBtn.blur();
+      fetchClassStats();
+    });
+
+    demoDataBtn.addEventListener('click', () => {
+      demoDataBtn.blur();
+      loadDemoData();
+    });
+
+    toggleAutoRefreshBtn.addEventListener('click', () => {
+      toggleAutoRefreshBtn.blur();
+      autoRefreshOn = !autoRefreshOn;
+      if (autoRefreshOn) {
+        toggleAutoRefreshBtn.textContent = '🔄 自動更新：每10秒';
+        fetchClassStats();
+        autoRefreshTimer = setInterval(fetchClassStats, 10000);
+      } else {
+        toggleAutoRefreshBtn.textContent = '🔄 自動更新：關';
+        clearInterval(autoRefreshTimer);
+        autoRefreshTimer = null;
+      }
+    });
+
+    dashFilterPills.forEach(btn => {
+      btn.addEventListener('click', () => {
+        dashFilterPills.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        activeDashFilter = btn.dataset.filter;
+        renderDashboard();
+      });
+    });
+
+    // Initialize cloud settings & default visual mode text cleanly
+    initCloudSettings();
     resetAll();
   </script>
 </body>
